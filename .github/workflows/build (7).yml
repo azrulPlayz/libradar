@@ -1,0 +1,23 @@
+name: Build mod
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ambil header AML
+        run: |
+          git clone --depth 1 https://github.com/RusJJ/AndroidModLoader aml
+      - name: Build dengan NDK
+        run: |
+          if [ -f Android.mk ]; then DIR="$PWD"; else DIR="$PWD/jni"; fi
+          echo "Folder proyek: $DIR"
+          ls -la "$DIR"
+          rm -rf "$DIR/mod"
+          cp -r aml/template_of_mod/mod "$DIR/mod"
+          NDK=${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}
+          "$NDK/ndk-build" NDK_PROJECT_PATH="$DIR" APP_BUILD_SCRIPT="$DIR/Android.mk" NDK_APPLICATION_MK="$DIR/Application.mk" -j4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GTA3RadarIV
+          path: "**/libs/armeabi-v7a/libGTA3RadarIV.so"
